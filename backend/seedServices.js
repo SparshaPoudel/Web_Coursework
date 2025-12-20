@@ -1,5 +1,5 @@
-require('dotenv').config();
 const sequelize = require('./sequelize');
+require('dotenv').config();
 const Service = require('./models/Service');
 
 const beautyServices = [

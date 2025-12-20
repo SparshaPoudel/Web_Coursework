@@ -1,0 +1,16 @@
+{
+  "services": [
+    {
+      "name": "backend",
+      "path": "backend",
+      "build": "npm install",
+      "start": "npm start"
+    },
+    {
+      "name": "frontend",
+      "path": "frontend",
+      "build": "npm install && npm run build",
+      "start": "npm start"
+    }
+  ]
+}
