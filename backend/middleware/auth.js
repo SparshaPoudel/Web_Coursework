@@ -14,7 +14,9 @@ const verifyToken = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findByPk(decoded.id);
+    
+    // FIX: The token has 'userId' not 'id'
+    const user = await User.findByPk(decoded.userId);
     
     if (!user) {
       return res.status(401).json({ message: 'Invalid token' });
@@ -42,4 +44,4 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
-module.exports = { verifyToken, isAdmin, JWT_SECRET }; 
+module.exports = { verifyToken, isAdmin, JWT_SECRET };

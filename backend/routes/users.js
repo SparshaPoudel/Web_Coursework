@@ -1,14 +1,16 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const Booking = require('../models/Booking');
+const Service = require('../models/Service');
 const { verifyToken } = require('../middleware/auth');
 const router = express.Router();
 
-// Get user profile
+// Get current user profile
 router.get('/profile', verifyToken, async (req, res) => {
   try {
     const user = await User.findByPk(req.userId, {
-      attributes: { exclude: ['password'] }
+      attributes: ['id', 'name', 'email', 'role', 'createdAt']
     });
 
     if (!user) {
@@ -25,60 +27,106 @@ router.get('/profile', verifyToken, async (req, res) => {
 // Update user profile
 router.put('/profile', verifyToken, async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, currentPassword, newPassword } = req.body;
+
     const user = await User.findByPk(req.userId);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Update fields if provided
-    if (name) {
-      user.name = name;
-    }
-
+    // Update name and email
+    if (name) user.name = name;
     if (email) {
       // Check if email is already taken by another user
       const existingUser = await User.findOne({ 
-        where: { 
-          email,
-          id: { [require('sequelize').Op.ne]: req.userId }
-        }
+        where: { email } 
       });
-      
-      if (existingUser) {
+      if (existingUser && existingUser.id !== user.id) {
         return res.status(400).json({ message: 'Email already in use' });
       }
       user.email = email;
     }
 
-    if (password) {
-      if (password.length < 6) {
-        return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    // Update password if provided
+    if (currentPassword && newPassword) {
+      const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isPasswordValid) {
+        return res.status(400).json({ message: 'Current password is incorrect' });
       }
-      const saltRounds = 10;
-      user.password = await bcrypt.hash(password, saltRounds);
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: 'New password must be at least 6 characters' });
+      }
+      user.password = await bcrypt.hash(newPassword, 10);
     }
 
     await user.save();
 
-    // Return updated user data (without password)
-    const userResponse = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role
-    };
-
     res.json({
       message: 'Profile updated successfully',
-      user: userResponse
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
-
   } catch (error) {
     console.error('Update profile error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
-module.exports = router; 
+// Get user dashboard data
+router.get('/dashboard', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    // Get total bookings
+    const totalBookings = await Booking.count({
+      where: { userId }
+    });
+
+    // Get upcoming bookings
+    const upcomingBookings = await Booking.count({
+      where: { 
+        userId,
+        status: ['pending', 'confirmed']
+      }
+    });
+
+    // Get completed bookings
+    const completedBookings = await Booking.count({
+      where: { 
+        userId,
+        status: 'completed'
+      }
+    });
+
+    // Get recent bookings
+    const recentBookings = await Booking.findAll({
+      where: { userId },
+      include: [{
+        model: Service,
+        as: 'service',
+        attributes: ['id', 'name', 'price']
+      }],
+      order: [['createdAt', 'DESC']],
+      limit: 5
+    });
+
+    res.json({
+      stats: {
+        totalBookings,
+        upcomingBookings,
+        completedBookings
+      },
+      recentBookings
+    });
+  } catch (error) {
+    console.error('Dashboard error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+module.exports = router;

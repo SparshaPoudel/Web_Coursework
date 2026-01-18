@@ -1,5 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import api from '../api';
+import { createContext, useState, useContext, useEffect } from 'react';
 
 const AuthContext = createContext();
 
@@ -13,108 +12,117 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    
-    if (token && savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-        // Verify token is still valid
-        api.get('/users/profile')
-          .then(() => setLoading(false))
-          .catch(() => {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            setUser(null);
-            setLoading(false);
-          });
-      } catch (error) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setUser(null);
-        setLoading(false);
-      }
+    if (token) {
+      fetchUserProfile();
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
-  const login = async (email, password) => {
+  const fetchUserProfile = async () => {
     try {
-      const response = await api.post('/auth/login', { email, password });
-      const { token, user: userData } = response.data;
-      
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
-      setUser(userData);
-      
-      return { success: true };
+      const response = await fetch('http://localhost:5000/api/users/profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data);
+        console.log('✅ User profile loaded:', data);
+      } else {
+        logout();
+      }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Login failed' 
-      };
+      console.error('Error fetching profile:', error);
+      logout();
+    } finally {
+      setLoading(false);
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, otp) => {
     try {
-      const response = await api.post('/auth/register', { name, email, password });
-      const { token, user: userData } = response.data;
-      
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
-      setUser(userData);
-      
-      return { success: true };
+      const response = await fetch('http://localhost:5000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password, otp }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setToken(data.token);
+        setUser(data.user);
+        localStorage.setItem('token', data.token);
+        console.log('✅ Registration successful:', data.user);
+        return { success: true };
+      } else {
+        return { success: false, message: data.message };
+      }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Registration failed' 
-      };
+      console.error('Registration error:', error);
+      return { success: false, message: 'Server error. Please try again.' };
+    }
+  };
+
+  const login = async (email, password) => {
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setToken(data.token);
+        setUser(data.user);
+        localStorage.setItem('token', data.token);
+        console.log('✅ Login successful:', data.user);
+        return { success: true, user: data.user };
+      } else {
+        return { success: false, message: data.message };
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      return { success: false, message: 'Server error. Please try again.' };
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
     setUser(null);
+    setToken(null);
+    localStorage.removeItem('token');
+    console.log('✅ Logged out successfully');
   };
 
-  const updateProfile = async (profileData) => {
-    try {
-      const response = await api.put('/users/profile', profileData);
-      const updatedUser = response.data.user;
-      
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      
-      return { success: true };
-    } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Profile update failed' 
-      };
-    }
-  };
+  // Helper functions
+  const isAuthenticated = !!user;
+  const isAdmin = user?.role === 'admin';
 
   const value = {
     user,
+    token,
     loading,
-    login,
+    isAuthenticated,
+    isAdmin,
     register,
+    login,
     logout,
-    updateProfile,
-    isAuthenticated: !!user,
-    isAdmin: user?.role === 'admin'
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
-}; 
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+export default AuthContext;

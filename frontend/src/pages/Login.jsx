@@ -13,7 +13,7 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || '/dashboard';
 
   const handleChange = (e) => {
     setFormData({
@@ -30,7 +30,14 @@ const Login = () => {
     const result = await login(formData.email, formData.password);
     
     if (result.success) {
-      navigate(from, { replace: true });
+      // Check if user is admin and redirect accordingly
+      if (result.user && result.user.role === 'admin') {
+        console.log('✅ Admin login successful, redirecting to /admin');
+        navigate('/admin', { replace: true });
+      } else {
+        console.log('✅ User login successful, redirecting to:', from);
+        navigate(from, { replace: true });
+      }
     } else {
       setError(result.message);
     }
@@ -132,4 +139,4 @@ const Login = () => {
   );
 };
 
-export default Login; 
+export default Login;

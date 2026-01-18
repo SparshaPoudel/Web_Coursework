@@ -3,6 +3,7 @@ const Booking = require('../models/Booking');
 const Service = require('../models/Service');
 const User = require('../models/User');
 const { verifyToken, isAdmin } = require('../middleware/auth');
+const { sendBookingConfirmation, sendBookingStatusUpdate } = require('../utils/emailService');
 const router = express.Router();
 
 // Create new booking (authenticated users)
@@ -51,6 +52,9 @@ router.post('/', verifyToken, async (req, res) => {
       return res.status(400).json({ message: 'This time slot is already booked' });
     }
 
+    // Get user info for email
+    const user = await User.findByPk(req.userId);
+
     // Create booking
     const booking = await Booking.create({
       userId: req.userId,
@@ -70,6 +74,33 @@ router.post('/', verifyToken, async (req, res) => {
         }
       ]
     });
+
+    // Log booking confirmation to console (since email isn't working)
+    console.log('\n========================================');
+    console.log('💰 BOOKING PAYMENT CONFIRMED');
+    console.log('========================================');
+    console.log('📧 Email:', user.email);
+    console.log('👤 Name:', user.name);
+    console.log('💅 Service:', service.name);
+    console.log('💵 Amount Paid: ₹' + service.price);
+    console.log('📅 Date:', date);
+    console.log('🕐 Time:', time);
+    console.log('🎫 Booking ID:', booking.id);
+    console.log('✅ Status: Payment Successful');
+    console.log('========================================\n');
+    
+    // Try to send email (but don't fail if it doesn't work)
+    sendBookingConfirmation(user.email, user.name, {
+      service: {
+        name: service.name,
+        price: service.price
+      },
+      date,
+      time,
+      bookingId: booking.id
+    }).catch(err => 
+      console.error('⚠️  Email notification failed (booking still successful):', err.message)
+    );
 
     res.status(201).json({
       message: 'Booking created successfully',
@@ -140,13 +171,41 @@ router.put('/:id/status', verifyToken, isAdmin, async (req, res) => {
       return res.status(400).json({ message: 'Valid status required' });
     }
 
-    const booking = await Booking.findByPk(req.params.id);
+    const booking = await Booking.findByPk(req.params.id, {
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['name', 'email']
+        },
+        {
+          model: Service,
+          as: 'service',
+          attributes: ['name', 'price']
+        }
+      ]
+    });
+
     if (!booking) {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
     booking.status = status;
     await booking.save();
+
+    // Send status update email (don't wait for it)
+    sendBookingStatusUpdate(booking.user.email, booking.user.name, {
+      service: {
+        name: booking.service.name,
+        price: booking.service.price
+      },
+      date: booking.date,
+      time: booking.time,
+      bookingId: booking.id,
+      status: status
+    }).catch(err => 
+      console.error('Failed to send status update email:', err)
+    );
 
     res.json({
       message: 'Booking status updated successfully',
@@ -162,7 +221,20 @@ router.put('/:id/status', verifyToken, isAdmin, async (req, res) => {
 // Cancel booking (user can cancel their own booking)
 router.put('/:id/cancel', verifyToken, async (req, res) => {
   try {
-    const booking = await Booking.findByPk(req.params.id);
+    const booking = await Booking.findByPk(req.params.id, {
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['name', 'email']
+        },
+        {
+          model: Service,
+          as: 'service',
+          attributes: ['name', 'price']
+        }
+      ]
+    });
     
     if (!booking) {
       return res.status(404).json({ message: 'Booking not found' });
@@ -175,6 +247,20 @@ router.put('/:id/cancel', verifyToken, async (req, res) => {
 
     booking.status = 'cancelled';
     await booking.save();
+
+    // Send cancellation email (don't wait for it)
+    sendBookingStatusUpdate(booking.user.email, booking.user.name, {
+      service: {
+        name: booking.service.name,
+        price: booking.service.price
+      },
+      date: booking.date,
+      time: booking.time,
+      bookingId: booking.id,
+      status: 'cancelled'
+    }).catch(err => 
+      console.error('Failed to send cancellation email:', err)
+    );
 
     res.json({
       message: 'Booking cancelled successfully',
@@ -216,4 +302,4 @@ router.get('/:id', verifyToken, async (req, res) => {
   }
 });
 
-module.exports = router; 
+module.exports = router;
