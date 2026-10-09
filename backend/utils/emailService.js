@@ -11,6 +11,7 @@ const transporter = nodemailer.createTransport({
 
 // Send welcome email
 const sendWelcomeEmail = async (email, name) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return { success: false, skipped: true };
   try {
     const mailOptions = {
       from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
@@ -105,6 +106,7 @@ const sendWelcomeEmail = async (email, name) => {
 
 // Send booking confirmation email
 const sendBookingConfirmationEmail = async (email, bookingDetails) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return { success: false, skipped: true };
   try {
     const { name, service, date, time, price } = bookingDetails;
 
@@ -229,7 +231,25 @@ const sendBookingConfirmationEmail = async (email, bookingDetails) => {
   }
 };
 
+const sendBookingConfirmation = (email, name, booking) => sendBookingConfirmationEmail(email, {
+  name, service: booking.service.name, price: booking.service.price,
+  date: booking.date, time: booking.time
+});
+
+const sendBookingStatusUpdate = async (email, name, booking) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return { success: false, skipped: true };
+  await transporter.sendMail({
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    to: email,
+    subject: 'Booking update - PSR Makeovers',
+    text: `Hello ${name}, your booking #${booking.bookingId} for ${booking.service.name} on ${booking.date} at ${booking.time} is ${booking.status}.`
+  });
+  return { success: true };
+};
+
 module.exports = {
+  sendBookingConfirmation,
+  sendBookingStatusUpdate,
   sendWelcomeEmail,
   sendBookingConfirmationEmail
 };

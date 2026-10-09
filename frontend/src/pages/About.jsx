@@ -1,216 +1,54 @@
-const About = () => {
-  // Team members data
-  const teamMembers = [
-    {
-      name: 'Kamala Sapkota',
-      role: 'Senior Beautician',
-      experience: '10+ years',
-      specialty: 'Nail Art & Beauty Services',
-      image: 'http://localhost:5000/uploads/kamala.jpg'
-    },
-    {
-      name: 'Rujika Sapkota',
-      role: 'Professional Makeup Artist',
-      experience: '8+ years',
-      specialty: 'Bridal & Special Occasion Makeup',
-      image: 'http://localhost:5000/uploads/rujika.jpg'
-    }
-  ];
+﻿import { motion as Motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import './About.css';
+import HeroBackground from '../components/HeroBackground';
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-pink-500 to-purple-600 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">About PSR Makeovers</h1>
-          <p className="text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed">
-            Your trusted partner in beauty and wellness for over a decade
-          </p>
-        </div>
-      </section>
+const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=27.6900651%2C85.2694341&query_place_id=ChIJlcS9PgAj6zkRFnJ073qePFA';
+const directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=27.6900651%2C85.2694341&destination_place_id=ChIJlcS9PgAj6zkRFnJ073qePFA';
 
-      {/* Story Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6 leading-tight">Our Story</h2>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                Founded in 2012, PSR Makeovers has been at the forefront of beauty and wellness services, 
-                providing exceptional care and professional expertise to our valued clients throughout Nepal.
-              </p>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                What started as a small salon has grown into one of the most trusted names in beauty care, 
-                known for our unwavering commitment to quality, hygiene, and customer satisfaction.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed">
-                Our mission is to enhance your natural beauty while providing a relaxing and luxurious 
-                experience that leaves you feeling confident, refreshed, and rejuvenated.
-              </p>
-            </div>
-            <div className="bg-gradient-to-br from-pink-50 via-purple-50 to-pink-50 p-10 rounded-2xl shadow-xl border border-pink-100">
-              <div className="text-6xl mb-6">✨</div>
-              <h3 className="text-3xl font-bold text-gray-900 mb-6">Why Choose Us?</h3>
-              <ul className="space-y-4 text-gray-700">
-                <li className="flex items-start">
-                  <svg className="w-6 h-6 text-pink-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-lg">Professional and certified beauticians with years of expertise</span>
-                </li>
-                <li className="flex items-start">
-                  <svg className="w-6 h-6 text-pink-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-lg">Premium quality products from trusted brands</span>
-                </li>
-                <li className="flex items-start">
-                  <svg className="w-6 h-6 text-pink-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-lg">Hygienic and fully sanitized environment</span>
-                </li>
-                <li className="flex items-start">
-                  <svg className="w-6 h-6 text-pink-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-lg">Competitive and transparent pricing</span>
-                </li>
-                <li className="flex items-start">
-                  <svg className="w-6 h-6 text-pink-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-lg">Convenient online booking system</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
+export default function About() {
+  const reducedMotion = useReducedMotion();
+  const reveal = (delay = 0) => ({ initial: reducedMotion ? false : { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.15 }, transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] } });
+  return <div className="about-page">
+    <section className="about-hero about-wrap">
+      <Motion.div className="about-hero-copy" {...reveal()}>
+        <span className="about-eyebrow">THE PEOPLE BEHIND YOUR GLOW</span>
+        <h1>A little care.<br />A little artistry.<br /><em>All about you.</em></h1>
+        <p>Welcome to PSR Makeovers. A space for beauty, confidence, and a little time just for yourself — right here in Naikap.</p>
+        <div className="about-actions"><Link className="about-button" to="/book-appointment">Book your moment <span aria-hidden="true">↗</span></Link><a className="about-text-link" href="#our-story">Get to know us ↓</a></div>
+        <div className="about-hero-note">✧ &nbsp; Personal attention. Thoughtful beauty.</div>
+      </Motion.div>
+      <Motion.div className="about-hero-art" {...reveal(0.15)}>
+        <HeroBackground photos={['/uploads/rujika.jpg', '/images/services/service-1754318056426-70480230.webp', '/images/services/service-1754317787115-32108140.jpg']} />
+        <div className="about-image-caption"><span>BEAUTY, WITH PERSONALITY</span><p>Your glow. Our craft.</p></div>
+        <div className="about-art-stamp about-logo-stamp"><img src="/psrr.jpg" alt="PSR Makeovers logo" width="90" height="90" /></div>
+      </Motion.div>
+    </section>
+    <div className="about-ribbon"><span>BEAUTY WITH CARE</span><span aria-hidden="true">✧</span><span>ARTISTRY WITH HEART</span><span aria-hidden="true">✧</span><span>CONFIDENCE THAT STAYS</span></div>
+    <section id="our-story" className="about-story about-wrap">
+      <Motion.div {...reveal()}><span className="about-eyebrow">01 / OUR STORY</span><h2>More than a makeover.<br /><em>A moment for you.</em></h2></Motion.div>
+      <Motion.div className="about-story-copy" {...reveal(0.1)}><p>Beauty is personal. So is the way we care for you. At PSR Makeovers, we bring together experience, creativity, and a welcoming approach to help you feel comfortable in your own skin.</p><p>From everyday beauty rituals to the occasions you’ll remember forever, we take time to understand your style and create a look that feels like you.</p><Link className="about-text-link" to="/services">Discover our services ↗</Link></Motion.div>
+    </section>
+    <section className="about-values-section"><div className="about-wrap">
+      <Motion.div className="about-section-heading" {...reveal()}><div><span className="about-eyebrow">02 / THE PSR WAY</span><h2>Good beauty starts<br />with <em>good care.</em></h2></div><p>Small details. Thoughtful choices.<br />A better experience, every visit.</p></Motion.div>
+      <div className="about-values">{[
+        ['01', 'Made personal', 'Your style, your comfort, your preferences. We listen first and tailor each treatment to you.', '♡'],
+        ['02', 'Care in every detail', 'A clean, welcoming space and careful attention to hygiene, from the first step to the finishing touch.', '✧'],
+        ['03', 'Artistry & experience', 'Practiced hands and a creative eye, bringing beauty expertise to everyday looks and special moments.', '✺'],
+      ].map(([number, title, copy, icon], index) => <Motion.article className="about-value" key={number} {...reveal(index * 0.08)}><div className="about-value-top"><span>{number}</span><span aria-hidden="true">{icon}</span></div><h3>{title}</h3><p>{copy}</p></Motion.article>)}</div>
+    </div></section>
+    <section className="about-team about-wrap">
+      <Motion.div className="about-section-heading" {...reveal()}><div><span className="about-eyebrow">03 / MEET THE TEAM</span><h2>The hands behind<br /><em>the finishing touch.</em></h2></div><p>Care and creativity,<br />from people who love what they do.</p></Motion.div>
+      <div className="about-team-grid">{[
+        { name: 'Kamala Sapkota', role: 'Senior Beautician', specialty: 'Nail art & beauty care', experience: '10+ years of experience', image: '/uploads/kamala.jpg' },
+        { name: 'Rujika Sapkota', role: 'Professional Makeup Artist', specialty: 'Bridal & occasion makeup', experience: '8+ years of experience', image: '/uploads/rujika.jpg' },
+      ].map((member, index) => <Motion.article className="about-team-card" key={member.name} {...reveal(index * 0.12)}><div className={`about-portrait ${index === 0 ? 'about-portrait-kamala' : ''}`}><img src={member.image} alt={member.name} loading="lazy" /><span className="about-experience">{member.experience}</span></div><div className="about-team-copy"><span className="about-eyebrow">{member.role}</span><h3>{member.name}</h3><p>{member.specialty}</p></div></Motion.article>)}</div>
+    </section>
+    <section className="about-visit-section" id="visit-us"><div className="about-wrap about-visit">
+      <Motion.div className="about-visit-copy" {...reveal()}><span className="about-eyebrow">04 / COME SAY HELLO</span><h2>Your next beauty<br />ritual starts <em>here.</em></h2><p>Find us in Naikap. Come in for your appointment and let us take care of the details.</p><div className="about-address"><span className="about-location-icon" aria-hidden="true">⌖</span><div><h3>PSR Makeovers</h3><address>Naikap, Kathmandu, Nepal</address><a className="about-text-link" href={mapsUrl} target="_blank" rel="noopener noreferrer">View our Google Maps listing ↗</a></div></div><a className="about-button" href={directionsUrl} target="_blank" rel="noopener noreferrer">Get directions ↗</a><a className="about-phone" href="tel:+9779808043611">Call us · +977 980-8043611</a></Motion.div>
+      <Motion.div className="about-map" {...reveal(0.1)}><iframe title="PSR Makeovers exact location in Naikap" src="https://maps.google.com/maps?q=27.6900651,85.2694341&z=17&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /><div className="about-map-footer"><span>● &nbsp; PSR Makeovers · Naikap</span><a href={mapsUrl} target="_blank" rel="noopener noreferrer">Open map ↗</a></div></Motion.div>
+    </div></section>
+    <Motion.section className="about-cta about-wrap" {...reveal()}><span className="about-eyebrow">A LITTLE TIME FOR YOURSELF</span><h2>Leave feeling like<br /><em>your favourite you.</em></h2><Link className="about-button" to="/book-appointment">Let’s make it a date ↗</Link><p>Explore your look. Enjoy your moment.</p></Motion.section>
+  </div>;
+}
 
-      {/* Values Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Our Core Values</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              The principles that guide everything we do at PSR Makeovers
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-10">
-            <div className="text-center p-8 bg-gradient-to-br from-pink-50 to-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-pink-100">
-              <div className="w-20 h-20 bg-gradient-to-br from-pink-400 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold mb-4 text-gray-900">Quality Excellence</h3>
-              <p className="text-gray-600 leading-relaxed">
-                We never compromise on quality, using only the best products and latest techniques to ensure outstanding results.
-              </p>
-            </div>
-
-            <div className="text-center p-8 bg-gradient-to-br from-purple-50 to-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-purple-100">
-              <div className="w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold mb-4 text-gray-900">Personalized Care</h3>
-              <p className="text-gray-600 leading-relaxed">
-                Every client receives individualized attention with treatments customized to their unique needs and preferences.
-              </p>
-            </div>
-
-            <div className="text-center p-8 bg-gradient-to-br from-pink-50 to-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-pink-100">
-              <div className="w-20 h-20 bg-gradient-to-br from-pink-400 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold mb-4 text-gray-900">Innovation</h3>
-              <p className="text-gray-600 leading-relaxed">
-                We continuously stay updated with the latest trends and advanced techniques in beauty and wellness care.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Team Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-pink-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Meet Our Expert Team</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Our experienced professionals are dedicated to making you look and feel your absolute best
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
-            {teamMembers.map((member, index) => (
-              <div key={index} className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100">
-                <div className="relative">
-                  <div className="w-full h-80 bg-gradient-to-br from-pink-100 to-purple-100 overflow-hidden flex items-center justify-center">
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        const initials = member.name.split(' ').map(n => n[0]).join('');
-                        const fallbackDiv = document.createElement('div');
-                        fallbackDiv.className = 'w-full h-full bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center';
-                        fallbackDiv.innerHTML = `<span class="text-6xl text-white font-bold">${initials}</span>`;
-                        e.target.parentElement.appendChild(fallbackDiv);
-                      }}
-                    />
-                  </div>
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
-                    <div className="inline-block bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full">
-                      <span className="text-pink-600 font-semibold text-sm">{member.experience} Experience</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-8">
-                  <h3 className="text-2xl font-bold mb-2 text-gray-900">{member.name}</h3>
-                  <p className="text-pink-600 font-semibold text-lg mb-3">{member.role}</p>
-                  <div className="flex items-start mb-4">
-                    <svg className="w-5 h-5 text-purple-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <p className="text-gray-600">{member.specialty}</p>
-                  </div>
-                  <div className="pt-4 border-t border-gray-100">
-                    <p className="text-sm text-gray-500 italic">
-                      Dedicated to providing exceptional service and making every client feel beautiful and confident
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready to Experience PSR Makeovers?</h2>
-          <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto leading-relaxed">
-            Book your appointment today and discover why we're the preferred choice for beauty and wellness in Kathmandu.
-          </p>
-          <a
-            href="/book-appointment"
-            className="inline-block bg-white text-pink-600 px-10 py-4 rounded-xl font-bold text-lg hover:bg-pink-50 transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 transform"
-          >
-            Book Your Appointment Now
-          </a>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-export default About;

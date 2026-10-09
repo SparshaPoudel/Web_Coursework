@@ -6,6 +6,7 @@ const Profile = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    currentPassword: '',
     password: '',
     confirmPassword: ''
   });
@@ -44,8 +45,8 @@ const Profile = () => {
       return;
     }
 
-    if (formData.password && formData.password.length < 6) {
-      setError('Password must be at least 6 characters long');
+    if (formData.password && formData.password.length < 12) {
+      setError('Password must be at least 12 characters long');
       setLoading(false);
       return;
     }
@@ -56,7 +57,8 @@ const Profile = () => {
     };
 
     if (formData.password) {
-      updateData.password = formData.password;
+      updateData.newPassword = formData.password;
+      updateData.currentPassword = formData.currentPassword;
     }
 
     const result = await updateProfile(updateData);
@@ -144,6 +146,12 @@ const Profile = () => {
               </p>
 
               <div className="space-y-4">
+                <div>
+                  <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                  <input type="password" id="currentPassword" name="currentPassword" autoComplete="current-password"
+                    required={!!formData.password} value={formData.currentPassword || ''} onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                </div>
                 <div>
                   <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
                     New Password

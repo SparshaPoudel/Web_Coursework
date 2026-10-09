@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
+import { serviceImage, recoverServiceImage } from '../serviceImages';
+import ServiceCarousel from '../components/ServiceCarousel';
 
 const Services = () => {
   const [services, setServices] = useState([]);
-  const [filteredServices, setFilteredServices] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [popularServices, setPopularServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -16,22 +15,21 @@ const Services = () => {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    filterServices();
+  const categories = useMemo(() => Array.from(new Set(services.map(service => service.category)))
+    .map(name => ({ name, count: services.filter(service => service.category === name).length })), [services]);
+  const popularServices = useMemo(() => services.filter(service => service.is_popular).slice(0, 6), [services]);
+  const filteredServices = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+    return services.filter(service => (selectedCategory === 'all' || service.category === selectedCategory)
+      && (!query || `${service.name} ${service.description || ''} ${service.category || ''}`.toLowerCase().includes(query)));
   }, [services, selectedCategory, searchTerm]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [servicesRes, categoriesRes, popularRes] = await Promise.all([
-        api.get('/services'),
-        api.get('/services/categories'),
-        api.get('/services/popular')
-      ]);
+      const servicesRes = await api.get('/services');
       
       setServices(servicesRes.data);
-      setCategories(categoriesRes.data);
-      setPopularServices(popularRes.data);
       setError(null);
     } catch (err) {
       setError('Failed to load services. Please try again later.');
@@ -39,25 +37,6 @@ const Services = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const filterServices = () => {
-    let filtered = services;
-
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(service => service.category === selectedCategory);
-    }
-
-    // Filter by search term
-    if (searchTerm) {
-      filtered = filtered.filter(service =>
-        service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.description.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    setFilteredServices(filtered);
   };
 
   const handleCategoryChange = (category) => {
@@ -111,125 +90,49 @@ const Services = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <section className="bg-gradient-to-r from-pink-500 to-purple-600 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Our Services</h1>
-          <p className="text-xl max-w-3xl mx-auto leading-relaxed">
-            Discover our comprehensive range of beauty and wellness services designed to enhance your natural beauty.
-          </p>
+    <div className="services-page min-h-screen bg-gray-50">
+      <section className="services-intro">
+        <div className="services-intro-inner">
+          <div className="services-intro-copy"><span className="services-intro-eyebrow">THE PSR BEAUTY MENU</span><h1>Your ritual.<br /><em>Your kind of beautiful.</em></h1><p>From a fresh everyday look to your biggest celebration, discover thoughtful treatments made for you.</p><a className="services-browse-link" href="#service-search">Find your treatment <span aria-hidden="true">↓</span></a><div className="services-intro-tags"><span>Hair & styling</span><span>Skin & self-care</span><span>Bridal & beauty</span></div></div>
+          <div className="services-menu-art" aria-hidden="true"><div className="services-art-orbit" /><span className="services-art-star">✧</span><span className="services-art-label">A LITTLE TIME FOR YOU</span><div className="services-art-word">The<br /><em>beauty</em><br />edit.</div><span className="services-art-bottom">CARE · CRAFT · CONFIDENCE</span><div className="services-art-note"><span>♡</span> Find what makes you glow.</div></div>
         </div>
       </section>
-
       {/* Popular Services Section */}
       {popularServices.length > 0 && (
-        <section className="py-16 bg-white">
+        <section className="services-popular py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Popular Services</h2>
+              <span className="services-intro-eyebrow">THE MOST-LOVED EDIT</span><h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">A few favourites, just for you.</h2>
               <p className="text-xl text-gray-600 max-w-2xl mx-auto">
                 Our most loved services chosen by our clients
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {popularServices.map((service) => (
-                <div key={service.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 group relative">
-                  <div className="absolute top-4 left-4 z-10">
-                    <span className="bg-pink-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                      Popular
-                    </span>
-                  </div>
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={`http://localhost:5000/uploads/${service.image}`}
-                      alt={service.name}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                      onError={(e) => {
-                        e.target.src = 'https://via.placeholder.com/400x200/f3f4f6/9ca3af?text=Service+Image';
-                      }}
-                    />
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{service.name}</h3>
-                      <span className="text-sm text-gray-500">{formatDuration(service.duration)}</span>
-                    </div>
-                    <p className="text-gray-600 mb-4 text-sm line-clamp-2">{service.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-pink-600">₹{service.price}</span>
-                      <Link
-                        to="/book-appointment"
-                        state={{ serviceId: service.id }}
-                        className="bg-gradient-to-r from-pink-600 to-purple-600 text-white px-4 py-2 rounded-lg hover:from-pink-700 hover:to-purple-700 transition-all duration-300 font-medium text-sm"
-                      >
-                        Book Now
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ServiceCarousel services={popularServices} label="Popular services" />
           </div>
         </section>
       )}
 
       {/* Search and Filter Section */}
-      <section className="py-8 bg-gray-100">
+      <section className="service-filters-section" aria-label="Find a service">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="flex flex-col lg:flex-row gap-6 items-center">
-              {/* Search Bar */}
-              <div className="flex-1 w-full lg:w-auto">
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Search services..."
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 text-sm"
-                  />
-                </div>
-              </div>
-
-              {/* Category Filter */}
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
-                <button
-                  onClick={() => handleCategoryChange('all')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                    selectedCategory === 'all'
-                      ? 'bg-pink-600 text-white shadow-lg'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                >
-                  All Services
-                </button>
-                {categories.map((category) => (
-                  <button
-                    key={category.name}
-                    onClick={() => handleCategoryChange(category.name)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                      selectedCategory === category.name
-                        ? 'bg-pink-600 text-white shadow-lg'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
-                  >
-                    {category.name} ({category.count})
-                  </button>
-                ))}
-              </div>
+          <div className="service-filters-panel">
+            <div className="service-filter-heading"><div><span>YOUR NEXT BEAUTY RITUAL</span><h2>Find your perfect treatment.</h2></div><p>Search by service, treatment, or category.</p></div>
+            <label className="sr-only" htmlFor="service-search">Search services</label>
+            <div className="service-search-field">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <input id="service-search" type="search" placeholder="Try bridal makeup, facial, or hair styling…" value={searchTerm} onChange={handleSearchChange} aria-controls="service-results" autoComplete="off" />
+              {searchTerm && <button type="button" className="service-search-clear" onClick={() => { setSearchTerm(''); document.getElementById('service-search')?.focus(); }} aria-label="Clear search">×</button>}
             </div>
+            <div className="service-category-list" role="group" aria-label="Filter services by category">
+              <button type="button" aria-pressed={selectedCategory === 'all'} onClick={() => handleCategoryChange('all')}>All services <span>{services.length}</span></button>
+              {categories.map(category => <button type="button" key={category.name} aria-pressed={selectedCategory === category.name} onClick={() => handleCategoryChange(category.name)}>{category.name}<span>{category.count}</span></button>)}
+            </div>
+            <div className="service-filter-summary"><p role="status" aria-live="polite" aria-atomic="true">{filteredServices.length} service{filteredServices.length !== 1 ? 's' : ''} found{searchTerm.trim() ? ` for “${searchTerm.trim()}”` : ''}{selectedCategory !== 'all' ? ` in ${selectedCategory}` : ''}</p>{(searchTerm || selectedCategory !== 'all') && <button type="button" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>Reset filters ↺</button>}</div>
           </div>
         </div>
       </section>
-
       {/* Services Grid */}
-      <section className="py-16">
+      <section id="service-results" className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -271,7 +174,7 @@ const Services = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredServices.map((service) => (
-                <div key={service.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 group relative">
+                <div key={service.id} className="service-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 group relative">
                   {service.is_popular && (
                     <div className="absolute top-4 left-4 z-10">
                       <span className="bg-pink-500 text-white px-3 py-1 rounded-full text-sm font-medium">
@@ -281,12 +184,10 @@ const Services = () => {
                   )}
                   <div className="relative overflow-hidden">
                     <img
-                      src={`http://localhost:5000/uploads/${service.image}`}
+                      src={serviceImage(service)}
                       alt={service.name}
                       className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
-                      onError={(e) => {
-                        e.target.src = 'https://via.placeholder.com/400x300/f3f4f6/9ca3af?text=Service+Image';
-                      }}
+                      onError={(event) => recoverServiceImage(event, service)}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </div>
@@ -305,7 +206,7 @@ const Services = () => {
                     <p className="text-gray-600 mb-6 leading-relaxed line-clamp-3">{service.description}</p>
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-3xl font-bold text-pink-600">₹{service.price}</span>
+                        <span className="text-3xl font-bold text-pink-600">NPR {Number(service.price).toLocaleString('en-NP')}</span>
                         <span className="text-sm text-gray-500 ml-2">per session</span>
                       </div>
                       <Link
@@ -354,3 +255,5 @@ const Services = () => {
 };
 
 export default Services; 
+
+

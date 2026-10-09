@@ -5,6 +5,7 @@ const User = require('../models/User');
 const { verifyToken, isAdmin } = require('../middleware/auth');
 const { sendBookingConfirmation, sendBookingStatusUpdate } = require('../utils/emailService');
 const router = express.Router();
+const { validateBookingTime } = require('../utils/bookingTime');
 
 // Create new booking (authenticated users)
 router.post('/', verifyToken, async (req, res) => {
@@ -15,6 +16,9 @@ router.post('/', verifyToken, async (req, res) => {
     if (!serviceId || !date || !time) {
       return res.status(400).json({ message: 'Service, date, and time are required' });
     }
+
+    const timeError = validateBookingTime(date, time);
+    if (timeError) return res.status(400).json({ message: timeError });
 
     // Validate date (must be future date)
     const bookingDate = new Date(date);
@@ -33,7 +37,7 @@ router.post('/', verifyToken, async (req, res) => {
 
     // Check if service exists
     const service = await Service.findByPk(serviceId);
-    if (!service) {
+    if (!service || !service.is_active) {
       return res.status(404).json({ message: 'Service not found' });
     }
 

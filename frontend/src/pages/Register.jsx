@@ -37,10 +37,11 @@ const Register = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/send-otp', {
+      const response = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-PSR-Request': '1',
         },
         body: JSON.stringify({
           name: formData.name,
@@ -81,8 +82,8 @@ const Register = () => {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (formData.password.length < 12) {
+      setError('Password must be at least 12 characters');
       setLoading(false);
       return;
     }
@@ -217,6 +218,9 @@ const Register = () => {
                   type="text"
                   required
                   value={formData.otp}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500"
                   placeholder="Enter 6-digit OTP"
@@ -236,7 +240,7 @@ const Register = () => {
                   value={formData.password}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500"
-                  placeholder="Create a password (min 6 characters)"
+                  placeholder="Create a password (min 12 characters)"
                 />
               </div>
 
@@ -256,6 +260,7 @@ const Register = () => {
                 />
               </div>
 
+              <button type="button" disabled={loading} onClick={handleSendOTP} className="text-sm text-pink-700 underline disabled:opacity-50">Resend verification code</button>
               <div className="flex space-x-3">
                 <button
                   type="button"

@@ -1,12 +1,14 @@
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 // Store OTPs temporarily (in production, use Redis or database)
 const otpStore = new Map();
 
 // Generate 6-digit OTP
 const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return crypto.randomInt(100000, 1000000).toString();
 };
 
-// Send OTP (for now, just log to console - email disabled)
+// Deliver verification codes in every environment; never claim delivery after logging only.
 const sendOTPEmail = async (email, name) => {
   try {
     const otp = generateOTP();
@@ -18,18 +20,22 @@ const sendOTPEmail = async (email, name) => {
       attempts: 0
     });
 
-    // Log OTP to console (since email isn't working)
-    console.log('\n========================================');
-    console.log('🔑 OTP VERIFICATION CODE');
-    console.log('========================================');
-    console.log('📧 Email:', email);
-    console.log('👤 Name:', name);
-    console.log('🔢 OTP Code:', otp);
-    console.log('⏰ Valid for: 5 minutes');
-    console.log('========================================\n');
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        otpStore.delete(email);
+        return { success: false, code: 'EMAIL_NOT_CONFIGURED', error: 'Email delivery is not configured' };
+      }
+      const port = Number(process.env.SMTP_PORT || 587);
+      const transporter = nodemailer.createTransport({
+        ...(process.env.SMTP_HOST ? { host: process.env.SMTP_HOST, port, secure: port === 465 } : { service: 'gmail' }),
+        auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+        connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
+      });
+      await transporter.sendMail({ from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+        to: email, subject: 'PSR Makeovers verification code', text: `Your verification code is ${otp}. It expires in five minutes.` });
 
     return { success: true, otp };
   } catch (error) {
+    otpStore.delete(email);
     console.error('❌ Error generating OTP:', error);
     return { success: false, error: error.message };
   }

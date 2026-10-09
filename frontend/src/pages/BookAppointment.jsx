@@ -25,7 +25,7 @@ const BookAppointment = () => {
     try {
       const response = await api.get('/services');
       setServices(response.data);
-    } catch (err) {
+    } catch {
       setError('Failed to load services');
     }
   };
@@ -55,7 +55,9 @@ const BookAppointment = () => {
   };
 
   // Get minimum date (today)
-  const today = new Date().toISOString().split('T')[0];
+  const studioDate = (value) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(value);
+  const today = studioDate(new Date());
+  const lastDate = studioDate(new Date(Date.now() + 60 * 86400000));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -67,13 +69,13 @@ const BookAppointment = () => {
 
         <div className="bg-white shadow-lg rounded-lg p-8">
           {error && (
-            <div className="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+            <div role="alert" className="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+            <div role="status" className="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
               {success}
             </div>
           )}
@@ -109,6 +111,7 @@ const BookAppointment = () => {
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 min={today}
+                max={lastDate}
                 required
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pink-500 focus:border-pink-500"
               />
@@ -141,6 +144,7 @@ const BookAppointment = () => {
 
             <div className="bg-gray-50 p-4 rounded-md">
               <h3 className="text-sm font-medium text-gray-700 mb-2">Booking Information</h3>
+              <p className="text-sm text-gray-600 mb-2">Times are in Asia/Kathmandu. Book at least 2 hours ahead, up to 60 days in advance.</p>
               <ul className="text-sm text-gray-600 space-y-1">
                 <li>• Appointments are available from 9:00 AM to 8:00 PM</li>
                 <li>• Each appointment slot is 30 minutes</li>

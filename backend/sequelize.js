@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('./local-env');
 const { Sequelize } = require('sequelize');
 
 const sequelize = new Sequelize(

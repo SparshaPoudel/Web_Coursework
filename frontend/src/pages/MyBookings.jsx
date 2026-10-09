@@ -125,7 +125,7 @@ const MyBookings = () => {
                       {booking.service?.image && (
                         <div className="mt-4">
                           <img
-                            src={`http://localhost:5000/uploads/${booking.service.image}`}
+                            src={`/uploads/${booking.service.image}`}
                             alt={booking.service.name}
                             className="w-24 h-24 object-cover rounded-md"
                             onError={(e) => {

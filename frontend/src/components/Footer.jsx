@@ -1,4 +1,3 @@
-import React from 'react';
 
 const Footer = () => {
   const socialLinks = [
@@ -10,7 +9,7 @@ const Footer = () => {
           <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
         </svg>
       ),
-      color: 'hover:bg-black'
+      color: 'hover:bg-pink-700'
     },
     {
       name: 'Facebook',
@@ -45,16 +44,17 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-purple-900 to-pink-900 text-white">
+    <footer className="site-footer">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand Section */}
           <div>
-            <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-pink-300 to-purple-300 bg-clip-text text-transparent">
+            <a href="/" className="brand-footer-link" aria-label="PSR Makeovers home"><img className="brand-footer-logo" src="/psrr.jpg" alt="PSR Makeovers logo" width="120" height="120" loading="lazy" /></a>
+            <h3 className="footer-brand text-2xl font-bold mb-4">
               PSR Makeovers
             </h3>
-            <p className="text-gray-300 mb-4">
+            <p className="text-stone-600 mb-4">
               Your trusted partner in beauty and wellness. Transform your look with our professional services.
             </p>
           </div>
@@ -64,22 +64,22 @@ const Footer = () => {
             <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2">
               <li>
-                <a href="/services" className="text-gray-300 hover:text-pink-300 transition-colors">
+                <a href="/services" className="text-stone-600 hover:text-pink-700 transition-colors">
                   Our Services
                 </a>
               </li>
               <li>
-                <a href="/about" className="text-gray-300 hover:text-pink-300 transition-colors">
+                <a href="/about" className="text-stone-600 hover:text-pink-700 transition-colors">
                   About Us
                 </a>
               </li>
               <li>
-                <a href="/contact" className="text-gray-300 hover:text-pink-300 transition-colors">
+                <a href="/contact" className="text-stone-600 hover:text-pink-700 transition-colors">
                   Contact
                 </a>
               </li>
               <li>
-                <a href="/book-appointment" className="text-gray-300 hover:text-pink-300 transition-colors">
+                <a href="/book-appointment" className="text-stone-600 hover:text-pink-700 transition-colors">
                   Book Now
                 </a>
               </li>
@@ -89,7 +89,7 @@ const Footer = () => {
           {/* Contact Info */}
           <div>
             <h4 className="text-lg font-semibold mb-4">Contact Us</h4>
-            <div className="space-y-3 text-gray-300">
+            <div className="space-y-3 text-stone-600">
               <p className="flex items-start">
                 <svg className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -101,7 +101,7 @@ const Footer = () => {
                 <svg className="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
-                <a href="tel:+9779808043611" className="hover:text-pink-300 transition-colors">
+                <a href="tel:+9779808043611" className="hover:text-pink-700 transition-colors">
                   +977 980-8043611
                 </a>
               </p>
@@ -117,23 +117,23 @@ const Footer = () => {
       </div>
 
       {/* Social Media Bar */}
-      <div className="border-t border-white/10">
+      <div className="footer-bottom border-t">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
-            <p className="text-gray-300 text-sm">
-              © 2024 PSR Makeovers. All rights reserved.
+            <p className="text-stone-600 text-sm">
+              © {new Date().getFullYear()} PSR Makeovers. All rights reserved.
             </p>
             
             {/* Social Icons */}
             <div className="flex items-center space-x-3">
-              <span className="text-gray-300 text-sm mr-2">Follow us:</span>
+              <span className="text-stone-600 text-sm mr-2">Follow us:</span>
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-300 transform hover:scale-110 ${social.color} hover:shadow-lg`}
+                  className={`w-10 h-10 rounded-full footer-social flex items-center justify-center text-stone-800 transition-all duration-300 transform hover:scale-110 ${social.color} hover:text-white hover:shadow-lg`}
                   aria-label={social.name}
                 >
                   {social.icon}
@@ -145,7 +145,7 @@ const Footer = () => {
       </div>
 
       {/* Floating Social Bar (Mobile-friendly) */}
-      <div className="fixed bottom-0 left-0 right-0 md:hidden bg-gradient-to-r from-pink-600 to-purple-600 shadow-2xl z-40">
+      <div className="fixed bottom-0 left-0 right-0 md:hidden footer-mobile shadow-2xl z-40">
         <div className="flex items-center justify-around py-3 px-4">
           {socialLinks.map((social) => (
             <a

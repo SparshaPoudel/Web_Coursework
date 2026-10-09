@@ -1,18 +1,19 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const { issue, revoke, clear } = require('../session');
+const { authLimit } = require('../middleware/security');
 const User = require('../models/User');
 const { sendWelcomeEmail } = require('../utils/emailService');
 const { sendOTPEmail, verifyOTP } = require('../utils/otpService');
 const router = express.Router();
 
 // Step 1: Send OTP to email
-router.post('/send-otp', async (req, res) => {
+router.post('/send-otp', authLimit, async (req, res) => {
   try {
     const { email, name } = req.body;
 
     // Validation
-    if (!email || !name) {
+    if (typeof email !== 'string' || typeof name !== 'string' || !email || !name || email.length > 254 || name.length > 100) {
       return res.status(400).json({ message: 'Email and name are required' });
     }
 
@@ -26,14 +27,12 @@ router.post('/send-otp', async (req, res) => {
     const result = await sendOTPEmail(email, name);
     
     if (result.success) {
-      // In development, also log OTP to console
-      if (process.env.NODE_ENV === 'development') {
-        console.log('🔑 OTP for', email, ':', result.otp);
-      }
       res.json({ message: 'OTP sent to your email. Please check your inbox.' });
     } else {
       console.error('Failed to send OTP:', result.error);
-      res.status(500).json({ message: 'Failed to send OTP. Please try again.' });
+      res.status(503).json({ message: result.code === 'EMAIL_NOT_CONFIGURED'
+        ? 'Verification email is not configured yet. Please contact the salon to enable account registration.'
+        : 'Unable to deliver the verification email. Please try again shortly or contact the salon.' });
     }
 
   } catch (error) {
@@ -43,17 +42,17 @@ router.post('/send-otp', async (req, res) => {
 });
 
 // Step 2: Verify OTP and Register
-router.post('/register', async (req, res) => {
+router.post('/register', authLimit, async (req, res) => {
   try {
     const { name, email, password, otp } = req.body;
 
     // Validation
-    if (!name || !email || !password || !otp) {
+    if (![name, email, password, otp].every(v => typeof v === 'string' && v.length > 0) || email.length > 254 || name.length > 100) {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    if (password.length < 12 || Buffer.byteLength(password, 'utf8') > 72) {
+      return res.status(400).json({ message: 'Password must be 12 characters or more and no more than 72 UTF-8 bytes' });
     }
 
     // Verify OTP
@@ -84,16 +83,10 @@ router.post('/register', async (req, res) => {
       console.error('Failed to send welcome email:', err)
     );
 
-    // Generate token
-    const token = jwt.sign(
-      { userId: user.id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+    await issue(req, res, user.id);
 
     res.status(201).json({
       message: 'User registered successfully',
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -109,14 +102,14 @@ router.post('/register', async (req, res) => {
 });
 
 // Login
-router.post('/login', async (req, res) => {
+router.post('/login', authLimit, async (req, res) => {
   try {
     const { email, password } = req.body;
 
     console.log('🔐 Login attempt for:', email);
 
     // Validation
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || email.length > 254 || Buffer.byteLength(password, 'utf8') > 72) {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
@@ -138,18 +131,12 @@ router.post('/login', async (req, res) => {
 
     console.log('✅ Password valid for:', email);
 
-    // Generate token
-    const token = jwt.sign(
-      { userId: user.id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+    await issue(req, res, user.id);
 
     console.log('✅ Login successful for:', email);
 
     res.json({
       message: 'Login successful',
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -164,4 +151,8 @@ router.post('/login', async (req, res) => {
   }
 });
 
+router.post('/logout', async (req, res) => {
+  try { await revoke(req); clear(res); res.json({ message: 'Signed out' }); }
+  catch (error) { res.status(500).json({ message: 'Sign out failed. Please try again.' }); }
+});
 module.exports = router;

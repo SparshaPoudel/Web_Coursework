@@ -1,7 +1,10 @@
-require('dotenv').config();
+require('./local-env');
 const express = require('express');
 const cors = require('cors');
+const { origins, protectRequests } = require('./middleware/security');
+require('./models/Session');
 const path = require('path');
+const multer = require('multer');
 const sequelize = require('./sequelize');
 
 // Import models
@@ -19,7 +22,8 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: (origin, callback) => callback(null, origins.has(origin)), credentials: true }));
+app.use('/api', protectRequests);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -63,25 +67,26 @@ async function startServer() {
     console.log('✅ Database connection established successfully.');
 
     // Sync database (create tables if they don't exist)
-    await sequelize.sync({ alter: true });
+    await sequelize.sync({ alter: process.env.NODE_ENV !== 'production' });
     console.log('✅ Database synchronized successfully.');
 
     // Create default admin user if it doesn't exist
     const adminExists = await User.findOne({ where: { email: 'admin@psrmakeovers.com' } });
-    if (!adminExists) {
+    if (!adminExists && process.env.ADMIN_INITIAL_PASSWORD) {
+      if (process.env.ADMIN_INITIAL_PASSWORD.length < 12 || Buffer.byteLength(process.env.ADMIN_INITIAL_PASSWORD, 'utf8') > 72) throw new Error('ADMIN_INITIAL_PASSWORD must meet the password length requirements');
       const bcrypt = require('bcryptjs');
-      const hashedPassword = await bcrypt.hash('admin123', 10);
+      const hashedPassword = await bcrypt.hash(process.env.ADMIN_INITIAL_PASSWORD, 10);
       await User.create({
         name: 'Admin',
         email: 'admin@psrmakeovers.com',
         password: hashedPassword,
         role: 'admin'
       });
-      console.log('✅ Default admin user created (admin@psrmakeovers.com / admin123)');
+      console.log('Default admin user created.');
     }
 
     // Start server
-    app.listen(PORT, () => {
+    app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
       console.log(`🚀 PSR Makeovers Backend running on http://localhost:${PORT}`);
       console.log(`📁 Uploads served from: http://localhost:${PORT}/uploads`);
       console.log(`🔗 API Base URL: http://localhost:${PORT}/api`);

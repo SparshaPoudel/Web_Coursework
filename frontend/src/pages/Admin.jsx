@@ -354,7 +354,7 @@ const Admin = () => {
                         <p className="text-sm text-gray-600 mb-2">Current Image:</p>
                         <div className="relative inline-block">
                           <img
-                            src={`http://localhost:5000/uploads/${editingService.image}`}
+                            src={`/uploads/${editingService.image}`}
                             alt={editingService.name}
                             className="h-32 w-32 object-cover rounded-lg border border-gray-300"
                             onError={(e) => {
@@ -484,7 +484,7 @@ const Admin = () => {
                         <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
                           <div className="flex-shrink-0">
                             <img
-                              src={`http://localhost:5000/uploads/${service.image}`}
+                              src={`/uploads/${service.image}`}
                               alt={service.name}
                               className="h-20 w-20 rounded-xl object-cover shadow-md"
                               onError={(e) => {

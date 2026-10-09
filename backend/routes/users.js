@@ -4,6 +4,7 @@ const User = require('../models/User');
 const Booking = require('../models/Booking');
 const Service = require('../models/Service');
 const { verifyToken } = require('../middleware/auth');
+const { Session, clear } = require('../session');
 const router = express.Router();
 
 // Get current user profile
@@ -35,6 +36,8 @@ router.put('/profile', verifyToken, async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    if (newPassword && !currentPassword) return res.status(400).json({ message: 'Current password is required' });
+    if (currentPassword && typeof currentPassword !== 'string') return res.status(400).json({ message: 'Invalid current password' });
     // Update name and email
     if (name) user.name = name;
     if (email) {
@@ -54,13 +57,17 @@ router.put('/profile', verifyToken, async (req, res) => {
       if (!isPasswordValid) {
         return res.status(400).json({ message: 'Current password is incorrect' });
       }
-      if (newPassword.length < 6) {
-        return res.status(400).json({ message: 'New password must be at least 6 characters' });
+      if (typeof newPassword !== 'string' || newPassword.length < 12 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+        return res.status(400).json({ message: 'New password must be 12 characters or more and no more than 72 UTF-8 bytes' });
       }
       user.password = await bcrypt.hash(newPassword, 10);
     }
 
     await user.save();
+    if (currentPassword && newPassword) {
+      await Session.destroy({ where: { userId: user.id } });
+      clear(res);
+    }
 
     res.json({
       message: 'Profile updated successfully',

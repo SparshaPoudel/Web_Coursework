@@ -1,55 +1,58 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+﻿import { useState } from 'react';
+import ThemeSwitcher from './ThemeSwitcher';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const handleLogout = async () => {
+    if (await logout()) navigate('/');
   };
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
+    <nav aria-label="Main navigation" onKeyDown={(event) => { if (event.key === 'Escape') { setIsMenuOpen(false); setIsAccountOpen(false); } }} className="bg-white shadow-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
+          <NavLink to="/" className="brand-home flex items-center space-x-2">
+            <img className="brand-header-logo" src="/psrr.jpg" alt="" width="56" height="56" />
             <span className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
               PSR Makeovers
             </span>
-          </Link>
+          </NavLink>
 
+          <div className="nav-actions flex items-center gap-4">
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="text-gray-700 hover:text-pink-600 transition-colors">
+          <div className="hidden lg:flex items-center space-x-5">
+            <NavLink to="/" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
               Home
-            </Link>
-            <Link to="/services" className="text-gray-700 hover:text-pink-600 transition-colors">
+            </NavLink>
+            <NavLink to="/services" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
               Services
-            </Link>
-            <Link to="/about" className="text-gray-700 hover:text-pink-600 transition-colors">
+            </NavLink>
+            <NavLink to="/about" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
               About
-            </Link>
-            <Link to="/contact" className="text-gray-700 hover:text-pink-600 transition-colors">
+            </NavLink>
+            <NavLink to="/contact" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
               Contact
-            </Link>
+            </NavLink>
 
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" className="text-gray-700 hover:text-pink-600 transition-colors">
+                <NavLink to="/dashboard" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
                   Dashboard
-                </Link>
-                <Link to="/book-appointment" className="text-gray-700 hover:text-pink-600 transition-colors">
+                </NavLink>
+                <NavLink to="/book-appointment" className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors">
                   Book Now
-                </Link>
+                </NavLink>
                 
                 {/* User Dropdown */}
-                <div className="relative group">
-                  <button className="flex items-center space-x-2 text-gray-700 hover:text-pink-600 transition-colors">
+                <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountOpen(false); }}>
+                  <button aria-expanded={isAccountOpen} aria-controls="account-menu" onClick={() => setIsAccountOpen(!isAccountOpen)} className="flex items-center space-x-2 text-gray-700 hover:text-pink-600 transition-colors">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -59,17 +62,17 @@ const Navbar = () => {
                     </svg>
                   </button>
                   
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200">
-                    <Link to="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
+                  <div id="account-menu" hidden={!isAccountOpen} onClick={() => setIsAccountOpen(false)} className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1">
+                    <NavLink to="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
                       My Profile
-                    </Link>
-                    <Link to="/my-bookings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
+                    </NavLink>
+                    <NavLink to="/my-bookings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
                       My Bookings
-                    </Link>
+                    </NavLink>
                     {isAdmin && (
-                      <Link to="/admin" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
+                      <NavLink to="/admin" className="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50">
                         Admin Panel
-                      </Link>
+                      </NavLink>
                     )}
                     <button
                       onClick={handleLogout}
@@ -82,26 +85,31 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Link
+                <NavLink
                   to="/login"
-                  className="text-gray-700 hover:text-pink-600 transition-colors"
+                  className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                 >
                   Login
-                </Link>
-                <Link
+                </NavLink>
+                <NavLink
                   to="/register"
-                  className="bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-700 transition-colors"
+                  className="nav-signup bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-700 transition-colors"
                 >
                   Sign Up
-                </Link>
+                </NavLink>
               </>
             )}
           </div>
 
+          <ThemeSwitcher />
+
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
               className="text-gray-700 hover:text-pink-600"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -113,79 +121,80 @@ const Navbar = () => {
               </svg>
             </button>
           </div>
+          </div>
         </div>
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden pb-4">
+          <div id="mobile-menu" className="lg:hidden pb-4">
             <div className="flex flex-col space-y-3">
-              <Link
+              <NavLink
                 to="/"
-                className="text-gray-700 hover:text-pink-600 transition-colors"
+                className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Home
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/services"
-                className="text-gray-700 hover:text-pink-600 transition-colors"
+                className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Services
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/about"
-                className="text-gray-700 hover:text-pink-600 transition-colors"
+                className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 About
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/contact"
-                className="text-gray-700 hover:text-pink-600 transition-colors"
+                className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Contact
-              </Link>
+              </NavLink>
 
               {isAuthenticated ? (
                 <>
-                  <Link
+                  <NavLink
                     to="/dashboard"
-                    className="text-gray-700 hover:text-pink-600 transition-colors"
+                    className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Dashboard
-                  </Link>
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to="/book-appointment"
-                    className="text-gray-700 hover:text-pink-600 transition-colors"
+                    className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Book Now
-                  </Link>
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to="/profile"
-                    className="text-gray-700 hover:text-pink-600 transition-colors"
+                    className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     My Profile
-                  </Link>
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to="/my-bookings"
-                    className="text-gray-700 hover:text-pink-600 transition-colors"
+                    className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     My Bookings
-                  </Link>
+                  </NavLink>
                   {isAdmin && (
-                    <Link
+                    <NavLink
                       to="/admin"
-                      className="text-gray-700 hover:text-pink-600 transition-colors"
+                      className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Admin Panel
-                    </Link>
+                    </NavLink>
                   )}
                   <button
                     onClick={() => {
@@ -199,20 +208,20 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
-                  <Link
+                  <NavLink
                     to="/login"
-                    className="text-gray-700 hover:text-pink-600 transition-colors"
+                    className="nav-animated-link text-gray-700 hover:text-pink-600 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Login
-                  </Link>
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to="/register"
-                    className="bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-700 transition-colors text-center"
+                    className="nav-signup bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-700 transition-colors text-center"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Sign Up
-                  </Link>
+                  </NavLink>
                 </>
               )}
             </div>
@@ -224,3 +233,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
